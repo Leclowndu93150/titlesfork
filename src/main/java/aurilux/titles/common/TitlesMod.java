@@ -10,9 +10,7 @@ import aurilux.titles.common.init.ModArgumentTypes;
 import aurilux.titles.common.init.ModCreativeTabs;
 import aurilux.titles.common.init.ModItems;
 import aurilux.titles.common.network.TitlesNetwork;
-import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.common.capabilities.RegisterCapabilitiesEvent;
 import net.minecraftforge.data.event.GatherDataEvent;
@@ -20,9 +18,7 @@ import net.minecraftforge.event.RegisterCommandsEvent;
 import net.minecraftforge.fml.ModLoadingContext;
 import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
-import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
-import net.minecraftforge.fml.event.lifecycle.FMLLoadCompleteEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 import org.jetbrains.annotations.Contract;
 import org.jetbrains.annotations.NotNull;
@@ -60,10 +56,6 @@ public class TitlesMod {
         forgeBus.addListener(ConfigEventHandler::onTabListNameFormat);
     }
 
-    private void clientSetup(FMLClientSetupEvent event) {
-        // Nothing yet
-    }
-
     private void gatherData(@NotNull GatherDataEvent event) {
         var gen = event.getGenerator();
         var packoutput = gen.getPackOutput();
@@ -86,6 +78,7 @@ public class TitlesMod {
     private void registerCapabilities(@NotNull RegisterCapabilitiesEvent event) {
         event.register(TitlesCapability.class);
     }
+    
 
     @Contract("_ -> new")
     public static @NotNull ResourceLocation prefix(String path) {

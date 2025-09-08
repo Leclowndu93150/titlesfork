@@ -1,0 +1,44 @@
+package me.neznamy.tab.shared.proxy.message.outgoing;
+
+import com.google.common.io.ByteArrayDataOutput;
+import com.google.common.io.ByteStreams;
+import lombok.AllArgsConstructor;
+import me.neznamy.chat.EnumChatFormat;
+import org.jetbrains.annotations.NotNull;
+
+import java.util.Map;
+
+@AllArgsConstructor
+@SuppressWarnings("UnstableApiUsage")
+public class PlayerJoin implements OutgoingMessage {
+
+    private int protocolVersion;
+    private boolean forwardGroup;
+    private Map<String, Integer> placeholders;
+    private Map<String, Map<Object, Object>> replacements;
+
+    @Override
+    @NotNull
+    public ByteArrayDataOutput write() {
+        ByteArrayDataOutput out = ByteStreams.newDataOutput();
+        out.writeUTF("PlayerJoin");
+        out.writeInt(protocolVersion);
+        out.writeBoolean(forwardGroup);
+        out.writeInt(placeholders.size());
+        for (Map.Entry<String, Integer> entry : placeholders.entrySet()) {
+            out.writeUTF(entry.getKey());
+            out.writeInt(entry.getValue());
+        }
+        out.writeInt(replacements.size());
+        for (Map.Entry<String, Map<Object, Object>> entry : replacements.entrySet()) {
+            out.writeUTF(entry.getKey());
+            out.writeInt(entry.getValue().size());
+            for (Map.Entry<Object, Object> rule : entry.getValue().entrySet()) {
+                out.writeUTF(EnumChatFormat.color(String.valueOf(rule.getKey())));
+                out.writeUTF(EnumChatFormat.color(String.valueOf(rule.getValue())));
+            }
+        }
+        out.writeBoolean(false); // Deleted unlimited nametags
+        return out;
+    }
+}

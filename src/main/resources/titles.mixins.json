@@ -1,0 +1,16 @@
+{
+  "required": true,
+  "package": "aurilux.titles.integration.betterchats",
+  "compatibilityLevel": "JAVA_8",
+  "refmap": "titles.refmap.json",
+  "minVersion": "0.8",
+  "mixins": [
+    "ChatEventHandlerMixin"
+  ],
+  "server": [
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

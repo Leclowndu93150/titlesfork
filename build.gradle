@@ -4,11 +4,13 @@ import groovy.json.JsonOutput
 buildscript {
     repositories {
         maven { url = "https://files.minecraftforge.net/maven" }
+        maven { url = 'https://repo.spongepowered.org/repository/maven-public/' }
         mavenCentral()
     }
     dependencies {
         classpath group: "net.minecraftforge.gradle", name: "ForgeGradle", version: "6.0+", changing: true
         classpath 'gradle.plugin.com.matthewprenger:CurseGradle:1.4.0'
+        classpath 'org.spongepowered:mixingradle:0.7-SNAPSHOT'
     }
 }
 
@@ -21,6 +23,7 @@ plugins {
 // plugin block requires you to specify a version, this allows gradle to get the most up-to-date version.
 apply plugin: "net.minecraftforge.gradle"
 apply plugin: "com.matthewprenger.cursegradle"
+apply plugin: "org.spongepowered.mixin"
 apply plugin: "idea"
 
 // Exclude folders whenever the idea module updates, such as during a gradle re-import.
@@ -64,6 +67,12 @@ repositories {
 
 dependencies {
     minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    implementation fg.deobf(files("libs/bfcrmod-1.20.1-3.0.0.jar"))
+    implementation fg.deobf("curse.maven:tab-1232967:6556995")
+    implementation fg.deobf("curse.maven:luckperms-431733:4738950")
+
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
 
     repos.each { n, l ->
         compileOnly fg.deobf(l.lib + ":api")
@@ -119,6 +128,11 @@ minecraft {
                     '--output', file('src/generated/resources')
         }
     }
+}
+
+mixin {
+    add sourceSets.main, "${mod_id}.refmap.json"
+    config "${mod_id}.mixins.json"
 }
 
 // It' i's necessary to add the generated data directory (like below) if you have the generated data output to a different
@@ -189,29 +203,3 @@ task updateJson {
 }
 
 build.dependsOn updateJson
-
-// Just like the minecraft profile variables above (in the minecraft.runs section), the apiKey should be stored in your
-// 'gradle.properties' file inside your gradle user home.
-curseforge {
-    project {
-        apiKey = findProperty('curse_key') ?: 0
-        id = "${curse_id}"
-        releaseType = "release"
-        changelogType = 'markdown'
-        changelog = file('changelog.txt')
-        addArtifact(srcJar)
-        addArtifact(apiJar)
-        addGameVersion "${minecraft_version}"
-    }
-}
-
-modrinth {
-    token = findProperty('modrinth_token') ?: 0
-    projectId = "${modrinth_id}"
-    versionName = "${archivesBaseName} ${version}";
-    versionNumber = version
-    uploadFile = jar
-    changelog = file('changelog.txt').text
-    additionalFiles = [srcJar, apiJar]
-    gameVersions = ["${minecraft_version}"]
-}

@@ -60,8 +60,8 @@ public class TitleManager {
             cap.setDisplayTitle(getTitle(id));
             player.refreshDisplayName();
 
-            if (player instanceof ServerPlayer) {
-                ((ServerPlayer) player).refreshTabListName();
+            if (player instanceof ServerPlayer serverPlayer) {
+                serverPlayer.refreshTabListName();
             }
         });
     }
