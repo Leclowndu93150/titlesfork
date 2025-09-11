@@ -5,14 +5,13 @@ import aurilux.titles.common.TitlesMod;
 import me.neznamy.tab.shared.TAB;
 import me.neznamy.tab.shared.platform.TabPlayer;
 import net.minecraft.network.chat.Component;
-import net.minecraft.network.chat.Style;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
 
 import javax.annotation.Nullable;
-import java.util.*;
+import java.util.List;
 
 @Mod.EventBusSubscriber(modid = TitlesMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class TabEvents {
@@ -30,10 +29,8 @@ public class TabEvents {
     }
 
     public static void setTablistNickname(ServerPlayer player, @Nullable Component displayName) {
-        String displayString = null;
-        if (displayName != null) {
-            displayString = componentToLegacyString(displayName);
-        }
+        String playerName = player.getGameProfile().getName();
+        String displayString = componentToLegacyString(displayName, playerName);
         setTablistNickname(player, displayString);
     }
 
@@ -42,7 +39,9 @@ public class TabEvents {
         String property = "customtabname";
 
         String[] currentProperty = TAB.getInstance().getConfiguration().getUsers().getProperty(playerName, property, null, null);
-        if (currentProperty.length > 0 && String.valueOf(displayName).equals(String.valueOf(currentProperty[0]))) return;
+        if (currentProperty.length > 0 && String.valueOf(displayName).equals(String.valueOf(currentProperty[0]))) {
+            return;
+        }
 
         TAB.getInstance().getConfiguration().getUsers().setProperty(playerName, property, null, null, displayName);
 
@@ -52,44 +51,49 @@ public class TabEvents {
         }
     }
 
-    private static String componentToLegacyString(Component component) {
+
+    private static String componentToLegacyString(@Nullable Component component, String playerName) {
+        String title = "";
+
+        if (component != null) {
+            List<Component> siblings = component.getSiblings();
+            if (!siblings.isEmpty()) {
+                title = formatComponentLegacy(siblings.get(0));
+            }
+        }
+
+        String display;
+        if (!title.isEmpty()) {
+            display = playerName + " " + title;
+        } else {
+            display = playerName;
+        }
+
+        return display;
+    }
+
+
+    private static String formatComponentLegacy(Component component) {
         StringBuilder result = new StringBuilder();
+        var style = component.getStyle();
 
-        result.append(component.getString());
+        if (style.getColor() != null) {
+            result.append("&#").append(String.format("%06X", style.getColor().getValue()));
+        }
+        if (style.isBold()) result.append("&l");
+        if (style.isItalic()) result.append("&o");
+        if (style.isUnderlined()) result.append("&n");
+        if (style.isStrikethrough()) result.append("&m");
+        if (style.isObfuscated()) result.append("&k");
 
-        Map<String, List<Component>> textToComponents = new HashMap<>();
-        for (Component sibling : component.getSiblings()) {
-            String text = sibling.getString();
-            textToComponents.computeIfAbsent(text, k -> new ArrayList<>()).add(sibling);
+        String baseText;
+        try {
+            baseText = (String) Component.class.getMethod("getContents").invoke(component);
+        } catch (Exception e) {
+            baseText = component.getString();
         }
 
-        for (List<Component> components : textToComponents.values()) {
-            Component chosen = components.get(0);
-
-            if (components.size() > 1) {
-                for (Component comp : components) {
-                    if (comp.getStyle().getColor() != null) {
-                        chosen = comp;
-                        break;
-                    }
-                }
-            }
-
-            Style style = chosen.getStyle();
-
-            if (style.getColor() != null) {
-                result.append("&#").append(String.format("%06X", style.getColor().getValue()));
-            }
-
-            if (style.isBold()) result.append("&l");
-            if (style.isItalic()) result.append("&o");
-            if (style.isUnderlined()) result.append("&n");
-            if (style.isStrikethrough()) result.append("&m");
-            if (style.isObfuscated()) result.append("&k");
-
-            result.append(chosen.getString());
-        }
-
+        result.append(baseText);
         return result.toString();
     }
 }
