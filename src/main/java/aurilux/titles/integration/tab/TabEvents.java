@@ -6,6 +6,7 @@ import me.neznamy.tab.shared.TAB;
 import me.neznamy.tab.shared.platform.TabPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraftforge.event.TickEvent;
 import net.minecraftforge.event.entity.player.PlayerEvent;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -16,10 +17,31 @@ import java.util.List;
 @Mod.EventBusSubscriber(modid = TitlesMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.FORGE)
 public class TabEvents {
 
+    private static int tickCounter = 0;
+    private static final int REFRESH_INTERVAL = 100; // ticks, 100 = 5 seconds
+
     @SubscribeEvent
     public static void onPlayerJoin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player) {
             player.getServer().execute(() -> setNickname(player));
+        }
+    }
+
+    @SubscribeEvent
+    public static void onServerTick(TickEvent.ServerTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+
+        tickCounter++;
+        if (tickCounter >= REFRESH_INTERVAL) {
+            tickCounter = 0;
+
+            if (event.getServer() != null) {
+                for (ServerPlayer player : event.getServer().getPlayerList().getPlayers()) {
+                    setNickname(player);
+                }
+            }
         }
     }
 
